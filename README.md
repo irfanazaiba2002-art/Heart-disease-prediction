@@ -60,3 +60,16 @@ Heart-disease-prediction/
 ├── static/
 ├── README.md
 └── .gitignore
+# Steps to Run the Project
+Step 1: Clone the Repository
+git clone https://github.com/irfanazaiba2002-art/Heart-disease-prediction.git
+Step 2: Open Project Folder
+cd Heart-disease-prediction
+Step 3: Create Virtual Environment
+python -m venv myenv
+Step 4: Activate Virtual Environment
+myenv\Scripts\activate
+Step 5: Install Required Libraries
+pip install flask pandas numpy scikit-learn
+Step 6: Run the Application
+python app.py
