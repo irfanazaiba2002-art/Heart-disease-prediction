@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Heart Disease Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .suggestion {
+            background-color: rgba(255, 255, 255, 0.85);
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+        .tip {
+            background-color: #e7f9ed;
+            border-left: 6px solid #4CAF50;
+            padding: 10px;
+            margin-top: 20px;
+            font-style: italic;
+            border-radius: 10px;
+        }
+        button {
+            background-color: #ff4d4d;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        button:hover {
+            transform: scale(1.1);
+            background-color: #e60000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>❤ Heart Disease Prediction ❤</h1>
+
+        <form id="predictionForm" action="/predict" method="POST">
+            <label for="age">🎂 Age (20-100):</label>
+            <input type="number" id="age" name="age" min="20" max="100" required>
+
+            <label for="sex">🚻 Sex (0 = Female, 1 = Male):</label>
+            <input type="number" id="sex" name="sex" min="0" max="1" required>
+
+            <label for="cp">❤ Chest Pain Type (0-3):</label>
+            <input type="number" id="cp" name="cp" min="0" max="3" required>
+
+            <label for="trestbps">🩸 Resting Blood Pressure (80-200):</label>
+            <input type="number" id="trestbps" name="trestbps" min="80" max="200" required>
+
+            <label for="chol">🧬 Cholesterol (100-600):</label>
+            <input type="number" id="chol" name="chol" min="100" max="600" required>
+
+            <label for="fbs">🧪 Fasting Blood Sugar (0 or 1):</label>
+            <input type="number" id="fbs" name="fbs" min="0" max="1" required>
+
+            <label for="restecg">🫀 Rest ECG (0-2):</label>
+            <input type="number" id="restecg" name="restecg" min="0" max="2" required>
+
+            <label for="thalach">🏃 Max Heart Rate Achieved (60-250):</label>
+            <input type="number" id="thalach" name="thalach" min="60" max="250" required>
+
+            <label for="exang">🚴 Exercise Induced Angina (0 or 1):</label>
+            <input type="number" id="exang" name="exang" min="0" max="1" required>
+
+            <label for="oldpeak">📉 Oldpeak (0.0 - 7.0):</label>
+            <input type="number" id="oldpeak" name="oldpeak" min="0.0" max="7.0" step="0.1" required>
+
+            <label for="slope">📈 Slope (0-2):</label>
+            <input type="number" id="slope" name="slope" min="0" max="2" required>
+
+            <label for="ca">🩻 Number of Major Vessels (0-4):</label>
+            <input type="number" id="ca" name="ca" min="0" max="4" required>
+
+            <label for="thal">🧬 Thalassemia (1 = Normal, 2 = Fixed, 3 = Reversible):</label>
+            <input type="number" id="thal" name="thal" min="1" max="3" required>
+
+            <button type="submit">🔍 Predict</button>
+        </form>
+
+        {% if prediction_text %}
+            <div class="result">
+                <h2>{{ prediction_text }}</h2>
+            </div>
+            <div class="suggestion">
+                <h3>🩺 Suggestions:</h3>
+                {% if 'NOT' in prediction_text %}
+                    <p>✅ Great! Maintain a healthy diet, regular exercise, and routine checkups.</p>
+                {% else %}
+                    <p>⚠ Risk Detected! Please consult a cardiologist. Tips:</p>
+                    <ul>
+                        <li>🍎 Eat more fruits, vegetables, and whole grains</li>
+                        <li>🚶 Stay physically active</li>
+                        <li>🧘 Practice stress-reducing techniques</li>
+                        <li>🧂 Reduce processed foods high in sodium</li>
+                    </ul>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="tip" id="healthTip"></div>
+    </div>
+
+    <script>
+        // JavaScript form validation
+        function validateForm() {
+            const fields = [
+                {id: 'age', min: 20, max: 100, name: 'Age'},
+                {id: 'sex', min: 0, max: 1, name: 'Sex'},
+                {id: 'cp', min: 0, max: 3, name: 'Chest Pain Type'},
+                {id: 'trestbps', min: 80, max: 200, name: 'Resting BP'},
+                {id: 'chol', min: 100, max: 600, name: 'Cholesterol'},
+                {id: 'fbs', min: 0, max: 1, name: 'Fasting Blood Sugar'},
+                {id: 'restecg', min: 0, max: 2, name: 'Rest ECG'},
+                {id: 'thalach', min: 60, max: 250, name: 'Max Heart Rate'},
+                {id: 'exang', min: 0, max: 1, name: 'Exercise Induced Angina'},
+                {id: 'oldpeak', min: 0.0, max: 7.0, name: 'Oldpeak'},
+                {id: 'slope', min: 0, max: 2, name: 'Slope'},
+                {id: 'ca', min: 0, max: 4, name: 'Major Vessels'},
+                {id: 'thal', min: 1, max: 3, name: 'Thalassemia'}
+            ];
+
+            for (let field of fields) {
+                const val = parseFloat(document.getElementById(field.id).value);
+                if (val < field.min || val > field.max || isNaN(val)) {
+                    alert(`❗ ${field.name} must be between ${field.min} and ${field.max}.`);
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Attach form submit listener
+        document.getElementById("predictionForm").addEventListener("submit", function (e) {
+            if (!validateForm()) {
+                e.preventDefault();
+            }
+        });
+
+        // Random health tip
+        const tips = [
+            "💧 Drink 8 glasses of water daily.",
+            "🥦 Include green leafy vegetables in your diet.",
+            "🏃 Walk 30 minutes a day for a healthy heart.",
+            "🛌 Sleep at least 7-8 hours a night.",
+            "🧘 Reduce stress through yoga or meditation.",
+            "🍎 Eat less salt and saturated fat.",
+            "🧂 Reduce processed foods high in sodium."
+        ];
+        document.getElementById('healthTip').innerText =
+            tips[Math.floor(Math.random() * tips.length)];
+    </script>
+</body>
+</html>

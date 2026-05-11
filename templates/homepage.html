@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Heart Disease Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style1.css') }}">
+    
+</head>
+<body>
+    <div class="overlay">
+        <h1>❤ Heart Disease Prediction ❤</h1>
+        <p>Use our intelligent system to predict the likelihood of heart disease based on medical input parameters.<br>Stay informed, stay healthy.</p>
+        
+        <a href="{{ url_for('form') }}">
+            <button class="start-button">Start Prediction</button>
+        </a>
+    </div>
+</body>
+</html>
